@@ -8,4 +8,4 @@ def send_welcome_email_task(email, username):
         subject='Добро пожаловать в «Остров заботы»!',
         body=f'Здравствуйте, {username}! Вы успешно зарегистрировались на платформе «Остров заботы».',
         to=[email],
-    ).send()
+    ).send(using='default')

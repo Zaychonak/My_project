@@ -1,7 +1,8 @@
-from pathlib import Path
-from datetime import timedelta
-from dotenv import load_dotenv
 import os
+from datetime import timedelta
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
@@ -120,6 +121,9 @@ STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+gmail_username = os.getenv('EMAIL_HOST_USER', '').strip()
+gmail_app_password = ''.join(os.getenv('EMAIL_HOST_PASSWORD', '').split())
+
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
@@ -127,10 +131,12 @@ MAILERS = {
         'host': 'smtp.gmail.com',
             'port': 587,
             'use_tls': True,
-            'username': os.getenv('EMAIL_HOST_USER'),
-            'password': os.getenv('EMAIL_HOST_PASSWORD'),
+            'username': gmail_username,
+            'password': gmail_app_password,
+            'timeout': 10,
         },
     },
 }
 
-DEFAULT_FROM_EMAIL = f"Островок Заботы <{os.getenv('EMAIL_HOST_USER')}>"
+if gmail_username:
+    DEFAULT_FROM_EMAIL = f'Островок Заботы <{gmail_username}>'
