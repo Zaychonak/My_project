@@ -1,75 +1,55 @@
-from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.validators import UnicodeUsernameValidator
-from django.core.exceptions import ValidationError
 from rest_framework import serializers
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
-from rest_framework_simplejwt.tokens import RefreshToken
+from .models import User, Profile
 
 
-class RegistrationSerializer(serializers.Serializer):
-    email = serializers.EmailField(max_length=254)
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ('phone', 'address', 'age', 'country', 'avatar', 'bio')
 
-    def validate_email(self, email):
-        return email.lower()
+    
+    def validate_age(self, value):
+        if value is not None and (value < 5):
+            raise serializers.ValidationError("Возраст должен быть больше 5 лет.")
+        return value
 
+    def validate(self, attrs):
+        country = attrs.get('country') or (self.instance.country if self.instance else None)
+        address = attrs.get('address') if 'address' in attrs else (self.instance.address if self.instance else None)
 
-class RegistrationCredentialsSerializer(RegistrationSerializer):
-    username = serializers.CharField(max_length=150, validators=[UnicodeUsernameValidator()])
-    password = serializers.CharField(
-        write_only=True, trim_whitespace=False, style={'input_type': 'password'},
-    )
+        if address and not country:
+            raise serializers.ValidationError({"country": "Укажите страну, если вы заполнили адрес."})
+        return attrs
 
-    def validate_username(self, username):
-        username = get_user_model().normalize_username(username)
-        if len(username) > 150:
-            raise serializers.ValidationError('Имя пользователя должно содержать не более 150 символов.')
-        return username
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=6)
 
-    def validate(self, data):
-        user = get_user_model()(username=data['username'], email=data['email'])
-        try:
-            validate_password(data['password'], user=user)
-        except ValidationError as exc:
-            raise serializers.ValidationError({'password': exc.messages}) from exc
-        return data
-
-
-class ConfirmRegistrationSerializer(RegistrationCredentialsSerializer):
-    code = serializers.RegexField(
-        r'^[0-9]{6}$', min_length=6, max_length=6, trim_whitespace=False, write_only=True,
-        help_text='Шестизначный код из письма, включая начальные нули.',
-    )
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'password', 'role')
+        read_only_fields = ('id', 'role')
 
 
-class LoginSerializer(TokenObtainPairSerializer):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['password'].trim_whitespace = False
-
-    def validate_username(self, username):
-        return get_user_model().normalize_username(username)
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
 
 
-class SingleUseRefreshToken(RefreshToken):
-    def blacklist(self):
-        entry, created = super().blacklist()
-        if not created:
-            raise TokenError('Refresh token has already been used or revoked.')
-        return entry, created
+class UpdateProfileSerializer(serializers.ModelSerializer):
+    profile = ProfileSerializer(required=False)
 
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'role', 'profile')
+        read_only_fields = ('id', 'username', 'role')
 
-class RotatingRefreshSerializer(TokenRefreshSerializer):
-    token_class = SingleUseRefreshToken
+    def update(self, instance, validated_data):
+        profile_data = validated_data.pop('profile', None)
 
-    def validate(self, data):
-        try:
-            return super().validate(data)
-        except get_user_model().DoesNotExist as exc:
-            raise TokenError('No active account found for the given token.') from exc
+        if profile_data is not None:
+            profile, _ = Profile.objects.get_or_create(user=instance)
+            for attr, value in profile_data.items():
+                setattr(profile, attr, value)
+            profile.save()
 
+        return super().update(instance, validated_data)
 
-class TokenPairResponseSerializer(serializers.Serializer):
-    access = serializers.CharField()
-    refresh = serializers.CharField()
