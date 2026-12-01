@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'market',
     'clinic',
     'animals',
+    'story',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
