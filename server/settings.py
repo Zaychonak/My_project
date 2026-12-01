@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
     'market',
+    'clinic',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

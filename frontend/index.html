@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru" data-palette="terracotta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Регистрация · Островок Заботы</title>
+<script>
+try {
+  const preference = JSON.parse(localStorage.getItem('os.theme') || '{}');
+  const root = document.documentElement;
+  root.dataset.palette = preference.palette || 'terracotta';
+  root.dataset.theme = preference.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.style.colorScheme = root.dataset.theme;
+} catch {}
+</script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
