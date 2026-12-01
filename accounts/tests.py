@@ -58,3 +58,17 @@ class ProfilePageTests(APITestCase):
         self.assertIsNone(profile["profile"]["age"])
         self.client.post(reverse("profile-sign-out"))
         self.assertEqual(self.client.get(api).status_code, 401)
+
+    def test_activity_and_bookmarks_are_private(self):
+        alice = User.objects.create_user(username="alice", email="alice@example.org")
+        bob = User.objects.create_user(username="bob", email="bob@example.org")
+        self.client.force_authenticate(alice)
+        bookmarks = "/profile/bookmarks/"
+        activity = "/profile/activity/"
+        self.assertEqual(self.client.put(bookmarks, {"key": "bruno"}, format="json").status_code, 204)
+        self.assertEqual(self.client.get(activity).data["favorites"][0]["title"], "Бруно")
+        self.client.force_authenticate(bob)
+        self.assertEqual(self.client.get(bookmarks).data, [])
+        self.assertEqual(self.client.get(activity).data["favorites"], [])
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(activity).status_code, 401)

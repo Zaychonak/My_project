@@ -5,13 +5,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import i18next from 'i18next';
+import {Community,Directory} from "./community";
 import { Home, Animals, SiteNav } from './home';
 import { Shop, Clinic } from './services';
 import './site.css';
 import { ProfilePage } from './profile';
 import ru from './ru.json';
 import { palettes } from './palettes';
-import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/nunito/index.css';
 import '@fontsource-variable/fraunces/index.css';
 import './tokens.css';
 import styles from './register.module.css';
@@ -49,8 +50,8 @@ function Paw() {
 }
 
 function Logo() {
-  return <button type="button" className={styles.logo} aria-label={t('brandPaws')}><Paw/>
-    <strong>{t('brand1')}<br/>{t('brand2')}</strong></button>;
+  return <a href="/" className={styles.logo} aria-label="Островок Заботы — на главную"><Paw/>
+    <strong>{t('brand1')}<br/>{t('brand2')}</strong></a>;
 }
 
 const schema = z.object({
@@ -129,8 +130,14 @@ function Page() {
     {account ? <main><section className={styles.content}>
       <button type="button" className={styles.emblem} aria-label={t('paws')}><Paw/></button>
       {location.pathname === '/profile' ? <ProfilePage/> : <Registration/>}
-    </section></main> : <main className="site-main">{path === '/shop' ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Animals/> : <Home/>}</main>}
-    <footer className="site-footer"><a href="/">Островок Заботы</a><span>{t('footer')}</span><a href="/profile">Мой профиль</a></footer>
+    </section></main> : <main className="site-main">{path === '/shop' ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' || path === '/shelters' || path === '/applications' || path === '/lost-found' ? <Community path={path}/> : <Home/>}</main>}
+    <footer className="site-footer">
+      <div className="footer-intro"><Logo/><p>Твой мостик от дороги к дому. Место, где забота становится действием, а у каждого хвостика появляется надежда.</p></div>
+      <nav aria-label="Навигация в подвале"><h2>Навигация</h2><a href="/animals">Найти друга</a><a href="/shelters">Приюты</a><a href="/animals?status=needs_foster">Временный дом</a><a href="/stories">Истории</a></nav>
+      <nav aria-label="Медицина"><h2>Медицина</h2><a href="/clinic">Ветеринарные клиники</a></nav>
+      <div><h2>Мы рядом</h2><p>💗 Помощь животным<br/>🐾 Добрые истории<br/>🏡 Новые семьи</p></div>
+      <small>© 2026 Островок Заботы. Создано с любовью к животным ❤️</small>
+    </footer>
     {trail && <span key={trail.id} aria-hidden="true" className={styles.trail}
       style={{left:trail.left, top:trail.top}} onAnimationEnd={()=>setTrail(null)}>
       <Paw/><Paw/><Paw/>

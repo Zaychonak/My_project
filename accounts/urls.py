@@ -4,7 +4,11 @@ from django.views.generic import TemplateView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .views import RegisterView, UpdateProfile, profile_photo
 
+from .activity import activity, bookmarks
+
 urlpatterns = [
+    path("profile/activity/", activity),
+    path("profile/bookmarks/", bookmarks),
     path("profile", LoginView.as_view(template_name="accounts/register.html",
          extra_context={"profile_page": True}, next_page="profile-page"), name="profile-page"),
     path("profile/sign-out", LogoutView.as_view(next_page="profile-page"), name="profile-sign-out"),

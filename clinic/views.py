@@ -29,6 +29,21 @@ class PetViewSet(viewsets.ModelViewSet):
             return Pet.objects.filter(appointments__doctor__user=user).distinct().order_by('-created_at')
         return Pet.objects.filter(owner=user).order_by('-created_at')
 
+    @action(detail=True, methods=['get'])
+    def portrait(self, request, pk=None):
+        from django.http import FileResponse, Http404
+        from PIL import Image
+
+        pet = self.get_object()
+        if not pet.photo:
+            raise Http404
+        photo = pet.photo.open("rb")
+        mime = Image.open(photo).get_format_mimetype()
+        photo.seek(0)
+        response = FileResponse(photo, content_type=mime)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
 

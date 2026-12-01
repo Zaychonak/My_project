@@ -1,4 +1,6 @@
+import {Activity} from './activity';
 import React, { useState } from 'react';
+import {Action} from './forms';
 import i18next from 'i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import styles from './register.module.css';
@@ -58,7 +60,7 @@ function Editor({account}:{account:Account}) {
   },onError:()=>setErrors({form:t('network')})});
   return <><h1>{t('profileTitle')}</h1><p>{account.username}</p>
     {account.profile?.avatar && <img className={styles.avatar} src={'/profile/photo?v='+photoVersion} alt={t('avatar')}/>}
-    <form onChange={()=>{setSaved(false);setErrors({});}} onSubmit={event=>{
+    <Activity/><details className="profile-settings"><summary>Личные данные</summary><form onChange={()=>{setSaved(false);setErrors({});}} onSubmit={event=>{
       event.preventDefault();setErrors({});setSaved(false);save.mutate({form:event.currentTarget, data:new FormData(event.currentTarget)});
     }}>
       <fieldset className={styles.profileFields} disabled={save.isPending}>
@@ -79,8 +81,8 @@ function Editor({account}:{account:Account}) {
       {errors.form&&<small role="alert">{errors.form}</small>}
       {saved&&<span role="status">{t('saved')}</span>}
       <button className={styles.submit} disabled={save.isPending}>{t(save.isPending?'saving':'save')}</button>
-    </form><form action="/profile/sign-out" method="post"><input type="hidden" name="csrfmiddlewaretoken" value={csrf()}/>
-      <button className={styles.accountLink}>{t('signOut')}</button></form></>;
+    </form></details><form action="/profile/sign-out" method="post"><input type="hidden" name="csrfmiddlewaretoken" value={csrf()}/>
+      <button className={styles.accountLink}>{t('signOut')}</button></form><details><summary>Управление аккаунтом</summary><Action url="/profile/" method="DELETE" label="Удалить аккаунт и его данные" after={()=>location.assign('/register')}/></details></>;
 }
 
 export function ProfilePage() {

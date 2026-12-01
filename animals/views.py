@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.db.models import F
+from .models import AnimalSupport
 from decimal import Decimal, InvalidOperation
 from rest_framework import viewsets, permissions, status, filters
 from rest_framework.decorators import action
@@ -71,11 +74,14 @@ class AnimalViewSet(viewsets.ModelViewSet):
         except (InvalidOperation, TypeError):
             return Response({'error': 'Укажите корректную сумму.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        if amount <= 0:
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("99999999.99") or amount != amount.quantize(Decimal(".01")):
             return Response({'error': 'Сумма должна быть больше 0.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        animal.collected_amount += amount
-        animal.save(update_fields=['collected_amount'])
+        with transaction.atomic():
+            Animal.objects.filter(pk=animal.pk).update(collected_amount=F("collected_amount") + amount)
+            if request.user.is_authenticated:
+                AnimalSupport.objects.create(user=request.user, animal=animal, amount=amount)
+        animal.refresh_from_db()
         return Response(AnimalSerializer(animal).data, status=status.HTTP_200_OK)
 
     

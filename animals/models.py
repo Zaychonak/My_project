@@ -106,3 +106,18 @@ class LostFound(models.Model):
 
     def __str__(self):
         return f'[{self.get_post_type_display()}] {self.title}'
+
+
+class SavedAnimal(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_animals")
+    key = models.CharField(max_length=40)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="unique_saved_animal")]
+
+
+class AnimalSupport(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="animal_support")
+    animal = models.ForeignKey(Animal, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)

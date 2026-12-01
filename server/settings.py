@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'clinic',
     'animals',
     'story',
+    'ai_assistant',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

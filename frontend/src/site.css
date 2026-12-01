@@ -1,7 +1,7 @@
 html{scroll-padding-top:100px}
 .site-nav,.actions,.chips,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .site-nav{margin-left:auto;margin-right:12px}
-.site-nav a,.chips a,.chips button{font:700 14px/1.3 'Manrope Variable',system-ui,sans-serif;padding:10px 15px;border-radius:99px;text-decoration:none;color:var(--ink)}
+.site-nav a,.chips a,.chips button{font:700 14px/1.3 'Nunito Variable',system-ui,sans-serif;padding:10px 15px;border-radius:99px;text-decoration:none;color:var(--ink)}
 .site-nav a:hover,.chips a:hover,.chips button:hover{background:var(--sf)}
 .site-nav a[aria-current=page],.chips [aria-current=page],.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 main.site-main{width:min(1180px,calc(100% - 48px));max-width:1180px;display:block;padding:0 0 65px}
@@ -13,7 +13,7 @@ main.site-main{width:min(1180px,calc(100% - 48px));max-width:1180px;display:bloc
 .island-hero h1 em{color:var(--ac);font-weight:500}
 .island-hero p{font-size:clamp(17px,1.6vw,21px);color:var(--mu);max-width:37ch;margin:22px 0 28px}
 .hero-photo{width:100%;max-height:470px;aspect-ratio:1.12;object-fit:cover;border-radius:55% 55% 24px 24px}
-.primary,.outline,.site-main a.primary,.site-main a.outline{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:99px;text-decoration:none;font:800 14px/1.4 'Manrope Variable',system-ui,sans-serif;padding:10px 20px}
+.primary,.outline,.site-main a.primary,.site-main a.outline{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:99px;text-decoration:none;font:800 14px/1.4 'Nunito Variable',system-ui,sans-serif;padding:10px 20px}
 .primary,.site-main a.primary{color:var(--on);background:var(--ac);border:1px solid var(--ac)}.outline,.site-main a.outline{color:var(--ink);border:1px solid var(--ink);background:transparent}
 .primary:hover,.outline:hover{filter:brightness(1.08)}.actions{gap:12px}
 .quick-links{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--ln);padding:22px 0}
@@ -40,3 +40,16 @@ main.site-main{width:min(1180px,calc(100% - 48px));max-width:1180px;display:bloc
 @media(max-width:600px){main.site-main{width:calc(100% - 32px)}.island-hero{grid-template-columns:1fr}.hero-photo{max-height:330px;object-position:center 40%}.quick-links{grid-template-columns:1fr;padding:0}.quick-links a,.quick-links a:first-child{padding:12px 0;border:0}.quick-links a+a{border-top:1px solid var(--ln)}.quick-links strong{font-size:25px}.animal-grid{grid-template-columns:1fr}.animal-card:first-child{grid-column:auto}.pet-frame img,.animal-card:first-child .pet-frame img{height:240px}.site-nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.site-nav a{padding:8px 10px}.care{gap:22px}.section-heading{align-items:start}.site-footer{gap:10px}}
 .service-title{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--ln);padding-bottom:22px}.service-title img{width:clamp(90px,18vw,195px);aspect-ratio:1.25;object-fit:cover;object-position:center 40%;border-radius:100px 100px 14px 14px}.service-title p{max-width:42ch}.animal-card:first-child .pet-frame{min-height:200px}
 @media(max-width:500px){.service-title{align-items:flex-start}.service-title img{width:74px}.service-title h1{font-size:clamp(32px,9vw,45px)}}
+.community-photo{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:16px}.portal-editor{margin-block:20px}.portal-editor summary{padding-block:6px}.service textarea{width:100%;resize:vertical;min-height:78px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px}.story-text{white-space:pre-line;max-width:68ch}.profile-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:24px}.profile-links a{color:var(--ink)}.service>.service-title{margin-bottom:20px}.site-nav{flex-wrap:wrap;justify-content:center}.service-grid{align-items:start}@media(max-width:1150px){.site-nav{order:3;width:100%;margin:0}}@media(max-width:650px){.site-nav{justify-content:flex-start;flex-wrap:nowrap}.site-nav a{white-space:nowrap}}
+.activity{margin:20px 0 28px}.activity-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.activity-menu button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font-weight:700;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:10px 12px}.activity-menu button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.activity-menu span{opacity:.8}.activity h2{font-size:25px;margin:22px 0 10px}.activity ul{padding:0;margin:0;list-style:none}.activity li a{display:grid;text-decoration:none;color:var(--ink);padding:10px 4px;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}.activity li small{color:var(--mu)}.activity li a:hover strong{text-decoration:underline}.profile-settings{border-top:1px solid var(--ln);padding-block:14px}.profile-settings summary{font-weight:800;cursor:pointer}.profile-settings form{margin-top:16px}
+.hero-photo,.pet-frame img,.pet-dialog img,.product-photo,.community-photo,.service-title img{mask-image:linear-gradient(to right,transparent,#000 7px,#000 calc(100% - 7px),transparent),linear-gradient(to bottom,transparent,#000 7px,#000 calc(100% - 10px),transparent);mask-composite:intersect}
+@media(max-width:420px){.activity-menu{grid-template-columns:1fr}}
+
+footer.site-footer{display:grid;grid-template-columns:2fr repeat(3,1fr);align-items:start;gap:28px;padding-block:36px 20px}
+.site-footer h2{font-size:1rem;color:var(--ink);margin:0 0 .6rem}
+.site-footer p{margin:.6rem 0;max-width:37ch;line-height:1.7}
+.site-footer nav a{display:block;width:fit-content;margin-block:.3rem}
+.site-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+.site-footer small{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:16px}
+@media(max-width:780px){footer.site-footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.footer-intro{grid-column:1/-1}}

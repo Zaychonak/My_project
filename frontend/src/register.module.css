@@ -1,5 +1,5 @@
 :global(*) {box-sizing:border-box}
-:global(body) {margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Manrope Variable',system-ui,sans-serif}
+:global(body) {margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito Variable',system-ui,sans-serif}
 .page {min-height:100svh;display:flex;flex-direction:column}
 :global(button),:global(input) {font:inherit;color:inherit}
 :global(button) {cursor:pointer}
@@ -45,3 +45,7 @@
 .inputWrap textarea {width:100%;resize:vertical;font:inherit;color:var(--ink);padding:10px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,var(--sf))}
 .inputWrap input[type=file] {height:auto;padding:12px}
 .avatar {display:block;width:84px;height:84px;object-fit:cover;border-radius:50%;margin:0 auto 24px}
+.avatar{mask-image:radial-gradient(closest-side,#000 86%,transparent 100%)}
+.content,.inputWrap input,.inputWrap textarea{box-shadow:0 2px 12px color-mix(in srgb,var(--ac2) 12%,transparent);border-color:color-mix(in srgb,var(--ln) 78%,var(--sf))}
+
+.logo {color:var(--ink);text-decoration:none;width:fit-content}

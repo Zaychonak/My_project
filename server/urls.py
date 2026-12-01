@@ -29,13 +29,14 @@ def home(request):
 urlpatterns = [
     path("", home, name="home"),
     *[path(slug, TemplateView.as_view(template_name="accounts/register.html", extra_context={"site_title": title}), name="site-" + slug)
-      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("clinic", "Ветклиника"))],
+      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("clinic", "Ветклиника"), ("shelters", "Приюты"), ("applications", "Заявки"), ("lost-found", "Бюро находок"), ("stories", "Истории"))],
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
     path('', include('market.urls')),
     path('', include('clinic.urls')),
     path('', include('animals.urls')),
     path('', include('story.urls')),
+    path('', include('ai_assistant.urls')),
 
 
 
@@ -56,4 +57,5 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL + "product_image/", document_root=settings.MEDIA_ROOT / "product_image")
+    for folder in ("product_image", "animals", "shelters", "lost_found", "stories", "doctors"):
+        urlpatterns += static(settings.MEDIA_URL + folder + "/", document_root=settings.MEDIA_ROOT / folder)
