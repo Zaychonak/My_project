@@ -1,0 +1,12 @@
+:8080 {
+    @publicMedia path /media/animals/* /media/product_image/* /media/shelters/* /media/lost_found/* /media/stories/* /media/doctors/*
+    handle @publicMedia {
+        root * /data/site
+        file_server
+    }
+    handle {
+        reverse_proxy web:8000 {
+            header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+        }
+    }
+}

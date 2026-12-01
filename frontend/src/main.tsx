@@ -1,3 +1,4 @@
+import {Chat} from './chat';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-query';
@@ -127,7 +128,7 @@ function Page() {
   const account = path === '/profile' || path === '/register';
   return <div className={styles.page} onClickCapture={showPaws}>
     <header><div className={styles.bar}><Logo/><SiteNav/><ThemeControls/></div></header>
-    {account ? <main><section className={styles.content}>
+    {path==='/profile' && document.getElementById('profile-session')?.dataset.authenticated==='yes' ? <main className="dashboard-main"><ProfilePage/></main> : account ? <main><section className={styles.content}>
       <button type="button" className={styles.emblem} aria-label={t('paws')}><Paw/></button>
       {location.pathname === '/profile' ? <ProfilePage/> : <Registration/>}
     </section></main> : <main className="site-main">{path === '/shop' ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' || path === '/shelters' || path === '/applications' || path === '/lost-found' ? <Community path={path}/> : <Home/>}</main>}
@@ -138,6 +139,7 @@ function Page() {
       <div><h2>Мы рядом</h2><p>💗 Помощь животным<br/>🐾 Добрые истории<br/>🏡 Новые семьи</p></div>
       <small>© 2026 Островок Заботы. Создано с любовью к животным ❤️</small>
     </footer>
+    <Chat/>
     {trail && <span key={trail.id} aria-hidden="true" className={styles.trail}
       style={{left:trail.left, top:trail.top}} onAnimationEnd={()=>setTrail(null)}>
       <Paw/><Paw/><Paw/>

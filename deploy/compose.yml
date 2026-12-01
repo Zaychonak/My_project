@@ -1,0 +1,33 @@
+name: ostrov_zaboti
+x-app: &app
+  image: ostrov_zaboti:local
+  env_file: ../.env
+  restart: unless-stopped
+  volumes:
+    - data:/data
+services:
+  web:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: sh -ec 'python manage.py migrate --noinput && exec gunicorn --bind 0.0.0.0:8000 server.wsgi:application'
+    depends_on: [redis]
+  worker:
+    <<: *app
+    command: celery -A server worker --loglevel=INFO --concurrency=1
+    depends_on: [redis, web]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - data:/data/site:ro
+    ports:
+      - "127.0.0.1:8173:8080"
+volumes:
+  data:
