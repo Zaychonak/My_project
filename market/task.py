@@ -13,3 +13,15 @@ def send_order_email_task(email, username, order_id, total_price):
         ),
         to=[email],
     ).send(using='default')
+
+
+@shared_task(autoretry_for=(OSError,), retry_backoff=True, retry_kwargs={'max_retries': 3})
+def send_order_status_email_task(email, username, order_id, new_status):
+    EmailMessage(
+        subject=f'Статус заказа #{order_id} изменён — Остров заботы',
+        body=(
+            f'Здравствуйте, {username}!\n\n'
+            f'Статус вашего заказа #{order_id} обновлён на: «{new_status}».'
+        ),
+        to=[email],
+    ).send(using='default')
