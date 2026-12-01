@@ -5,11 +5,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import i18next from 'i18next';
+import { Home, Animals, SiteNav } from './home';
+import { Shop, Clinic } from './services';
+import './site.css';
+import { ProfilePage } from './profile';
 import ru from './ru.json';
 import { palettes } from './palettes';
-import photo from './puppy.webp';
 import '@fontsource-variable/manrope/index.css';
 import '@fontsource-variable/fraunces/index.css';
+import './tokens.css';
 import styles from './register.module.css';
 
 void i18next.init({lng:'ru', resources:{ru:{translation:ru}},  interpolation:{escapeValue:false}});
@@ -38,11 +42,15 @@ function ThemeControls() {
     </button></div>;
 }
 
-function Logo() {
-  return <div className={styles.logo}><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
+function Paw() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
     <ellipse cx="8" cy="19" rx="5" ry="7" transform="rotate(-26 8 19)"/><ellipse cx="18" cy="10" rx="5" ry="7"/><ellipse cx="30" cy="10" rx="5" ry="7"/><ellipse cx="40" cy="19" rx="5" ry="7" transform="rotate(26 40 19)"/>
-    <path fillRule="evenodd" d="M24 18c-6 0-9 6-14 12-6 9 0 15 8 13 5-2 7-2 12 0 8 2 14-4 8-13-5-6-8-12-14-12Zm0 18c-2-2-8-6-6-9 1-3 5-3 6 0 2-3 6-3 7 0 1 3-4 7-7 9Z"/></svg>
-    <strong>{t('brand1')}<br/>{t('brand2')}</strong></div>;
+    <path fillRule="evenodd" d="M24 18c-6 0-9 6-14 12-6 9 0 15 8 13 5-2 7-2 12 0 8 2 14-4 8-13-5-6-8-12-14-12Zm0 18c-2-2-8-6-6-9 1-3 5-3 6 0 2-3 6-3 7 0 1 3-4 7-7 9Z"/></svg>;
+}
+
+function Logo() {
+  return <button type="button" className={styles.logo} aria-label={t('brandPaws')}><Paw/>
+    <strong>{t('brand1')}<br/>{t('brand2')}</strong></button>;
 }
 
 const schema = z.object({
@@ -81,7 +89,7 @@ function Registration() {
       if(!handled) setError('root',{message:error.message});
     }
   });
-  if(mutation.isSuccess) return <div role="status"><h1>{t('success')}</h1><p>{t('welcome',{name:mutation.data})}</p></div>;
+  if(mutation.isSuccess) return <div role="status"><h1>{t('success')}</h1><p>{t('welcome',{name:mutation.data})}</p><a className={styles.accountLink} href="/profile">{t('openProfile')}</a></div>;
   return <><h1>{t('title')}</h1><p>{t('intro')}</p>
     <form noValidate onSubmit={handleSubmit(data=>{clearErrors();mutation.mutate(data);})}>
       {fields.map(name=><div className={styles.field} key={name}>
@@ -95,12 +103,38 @@ function Registration() {
       </div>)}
       {errors.root&&<small role="alert">{errors.root.message}</small>}
       <button className={styles.submit} disabled={mutation.isPending}>{t(mutation.isPending?'pending':'submit')}</button>
-    </form></>;
+    </form><a className={styles.accountLink} href="/profile">{t('existingAccount')}</a></>;
 }
 
 function Page() {
-  return <><header><div className={styles.bar}><Logo/><ThemeControls/></div></header>
-    <main><section className={styles.content}><Registration/></section><div className={styles.portrait}><img src={photo} alt={t('photo')} width="400" height="325"/></div></main>
-    <footer>{t('footer')}</footer></>;
+  const [trail, setTrail] = useState<{id:number; left:number; top:number} | null>(null);
+
+  function showPaws(event: React.MouseEvent<HTMLDivElement>) {
+    if (!(event.target instanceof Element)) return;
+    const control = event.target.closest('button:enabled, input:enabled, textarea:enabled, a[href]');
+    if (!control) return;
+    const bounds = control.getBoundingClientRect();
+    // Keyboard activation also emits a click, without pointer coordinates.
+    const x = event.detail ? event.clientX : bounds.left + bounds.width / 2;
+    const y = event.detail ? event.clientY : bounds.top;
+    const left = Math.max(4, Math.min(x + 6, window.innerWidth - 66));
+    const top = Math.max(4, Math.min(y < 44 ? bounds.bottom : y - 40, window.innerHeight - 42));
+    setTrail(previous => ({id:(previous?.id ?? 0) + 1, left, top}));
+  }
+
+  const path = location.pathname;
+  const account = path === '/profile' || path === '/register';
+  return <div className={styles.page} onClickCapture={showPaws}>
+    <header><div className={styles.bar}><Logo/><SiteNav/><ThemeControls/></div></header>
+    {account ? <main><section className={styles.content}>
+      <button type="button" className={styles.emblem} aria-label={t('paws')}><Paw/></button>
+      {location.pathname === '/profile' ? <ProfilePage/> : <Registration/>}
+    </section></main> : <main className="site-main">{path === '/shop' ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Animals/> : <Home/>}</main>}
+    <footer className="site-footer"><a href="/">Островок Заботы</a><span>{t('footer')}</span><a href="/profile">Мой профиль</a></footer>
+    {trail && <span key={trail.id} aria-hidden="true" className={styles.trail}
+      style={{left:trail.left, top:trail.top}} onAnimationEnd={()=>setTrail(null)}>
+      <Paw/><Paw/><Paw/>
+    </span>}
+  </div>;
 }
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={new QueryClient()}><Page/></QueryClientProvider>);

@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "prebuild": "node scripts/theme-css.mjs",
+    "predev": "node scripts/theme-css.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

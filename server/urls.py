@@ -1,4 +1,9 @@
 from django.contrib import admin
+from django.views.generic import TemplateView
+from django.shortcuts import render
+from django.conf import settings
+from django.conf.urls.static import static
+from market.urls import router as market_router
 from django.urls import path, include
 from django.urls import path, re_path
 from rest_framework import permissions
@@ -15,10 +20,21 @@ schema_view = get_schema_view(
     permission_classes=(permissions.AllowAny,),
 )
 
+def home(request):
+    if request.accepts("text/html") and "text/html" in request.headers.get("Accept", ""):
+        return render(request, "accounts/register.html", {"site_title": "Главная"})
+    return market_router.get_api_root_view()(request)
+
+
 urlpatterns = [
+    path("", home, name="home"),
+    *[path(slug, TemplateView.as_view(template_name="accounts/register.html", extra_context={"site_title": title}), name="site-" + slug)
+      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("clinic", "Ветклиника"))],
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
     path('', include('market.urls')),
+    path('', include('clinic.urls')),
+
 
 
    
@@ -35,3 +51,6 @@ urlpatterns = [
         name='schema-redoc'
     ),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL + "product_image/", document_root=settings.MEDIA_ROOT / "product_image")

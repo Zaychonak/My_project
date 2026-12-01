@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/static/registration/',
-  server: { proxy: { '/register/': 'http://127.0.0.1:8000' } },
+  server: { proxy: { '/profile': 'http://127.0.0.1:8000', '/register/': 'http://127.0.0.1:8000' } },
   build: {
     outDir: '../accounts/static/registration',
     emptyOutDir: true,

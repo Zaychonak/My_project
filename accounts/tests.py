@@ -35,3 +35,26 @@ class RegistrationEmailTests(APITestCase):
         self.assertEqual(response.status_code, 201)
         self.assertIn('access', response.json())
         self.assertTrue(User.objects.filter(email=self.registration['email']).exists())
+
+
+class ProfilePageTests(APITestCase):
+    def test_sign_in_edit_and_sign_out(self):
+        user = User.objects.create_user(username="profile-test", email="before@example.org",
+                                        password="profile-test-password")
+        page = reverse("profile-page")
+        self.assertContains(self.client.get(page), 'data-authenticated="no"')
+        self.assertRedirects(self.client.post(page, {"username": user.username,
+                                                     "password": "profile-test-password"}), page)
+        self.assertContains(self.client.get(page), 'data-authenticated="yes"')
+        api = reverse("profile")
+        self.assertEqual(self.client.get(api).data["id"], user.pk)
+        result = self.client.patch(api, {"email": "after@example.org", "profile.bio": "Люблю кошек",
+                                         "profile.country": "Таджикистан", "profile.age": ""},
+                                   format="multipart")
+        self.assertEqual(result.status_code, 200, result.data)
+        profile = self.client.get(api).data
+        self.assertEqual(profile["email"], "after@example.org")
+        self.assertEqual(profile["profile"]["bio"], "Люблю кошек")
+        self.assertIsNone(profile["profile"]["age"])
+        self.client.post(reverse("profile-sign-out"))
+        self.assertEqual(self.client.get(api).status_code, 401)

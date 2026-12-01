@@ -1,11 +1,11 @@
 {% load static %}
-<!doctype html><html lang="ru" data-palette="terracotta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Регистрация · Островок Заботы</title>
+<!doctype html><html lang="ru" data-palette="terracotta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% if profile_page %}Мой профиль{% elif site_title %}{{ site_title }}{% else %}Регистрация{% endif %} · Островок Заботы</title>
 <script>
 try {
   const preference = JSON.parse(localStorage.getItem('os.theme') || '{}');
   const root = document.documentElement;
-  root.dataset.palette = preference.palette || 'terracotta';
+  root.dataset.palette = preference.palette === 'caramel' ? 'caramel' : 'terracotta';
   root.dataset.theme = preference.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.style.colorScheme = root.dataset.theme;
 } catch {}
-</script><link rel="stylesheet" href="{% static 'registration/app.css' %}"></head><body><div id="root"></div><script type="module" src="{% static 'registration/app.js' %}"></script></body></html>
+</script><link rel="stylesheet" href="{% static 'registration/app.css' %}"></head><body><div id="profile-session" data-user="{{ user.pk|default:0 }}" data-role="{% if user.is_superuser %}admin{% else %}{{ user.role }}{% endif %}" data-authenticated="{{ user.is_authenticated|yesno:'yes,no' }}" data-error="{{ form.errors|yesno:'yes,no' }}" data-username="{{ form.username.value|default:'' }}">{% csrf_token %}</div><div id="root"></div><script type="module" src="{% static 'registration/app.js' %}"></script></body></html>

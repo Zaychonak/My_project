@@ -1,3 +1,9 @@
+from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404
+from PIL import Image
+from django.views.decorators.cache import never_cache
+from rest_framework.authentication import SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from django.db import transaction
 
 from .models import User, Profile
@@ -35,6 +41,7 @@ class RegisterView(generics.CreateAPIView):
         }, status = 201)
 
 class UpdateProfile(generics.RetrieveUpdateDestroyAPIView):
+    authentication_classes = [JWTAuthentication, SessionAuthentication]
     serializer_class = UpdateProfileSerializer
     permission_classes = [permissions.IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -42,3 +49,14 @@ class UpdateProfile(generics.RetrieveUpdateDestroyAPIView):
 
     def get_object(self):
         return self.request.user
+
+@login_required(login_url="profile-page")
+@never_cache
+def profile_photo(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or not profile.avatar:
+        raise Http404
+    photo = profile.avatar.open("rb")
+    content_type = Image.open(photo).get_format_mimetype()
+    photo.seek(0)
+    return FileResponse(photo, content_type=content_type)
