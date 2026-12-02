@@ -1,11 +1,12 @@
+import {tr} from './locale';
 import {Activity} from './activity';
 import React, { useState, useRef } from 'react';
 import {Action} from './forms';
-import i18next from 'i18next';
+import {accountText as t} from './locale';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import styles from './register.module.css';
 
-const t = i18next.t.bind(i18next);
+
 const fields = ['email', 'phone', 'country', 'address', 'age', 'bio', 'avatar'] as const;
 type Field = typeof fields[number];
 type Account = {date_joined:string;role:string;username:string; email:string; profile: null | {
@@ -59,24 +60,24 @@ function Editor({account}:{account:Account}) {
 
     setSaved(true);
   },onError:()=>setErrors({form:t('network')})});
-  const roles:Record<string,string>={user:'Пользователь',doctor:'Врач',shopmanager:'Менеджер',admin:'Администратор'};
+  const roles:Record<string,string>={user:tr("Пользователь"),doctor:tr("Врач"),shopmanager:tr("Менеджер"),admin:tr("Администратор")};
   const identity=<div className="dashboard-identity">
-    <button type="button" className="dashboard-avatar" aria-label="Сменить фото профиля" disabled={save.isPending} onClick={()=>upload.current?.click()}>
+    <button type="button" className="dashboard-avatar" aria-label={tr("Сменить фото профиля")} disabled={save.isPending} onClick={()=>upload.current?.click()}>
       {account.profile?.avatar?<img src={'/profile/photo?v='+photoVersion} alt=""/>:<strong>{account.username.slice(0,1).toUpperCase()}</strong>}
-      <span>Сменить фото</span></button>
+      <span>{tr("Сменить фото")}</span></button>
     <input hidden ref={upload} type="file" accept="image/*" onChange={e=>{
       const file=e.target.files?.[0]; if(!file)return;
       const data=new FormData();data.set('profile.avatar',file);setErrors({});setSaved(false);save.mutate(data);e.target.value='';
     }}/>
     {(errors.avatar||errors.form)&&<small role="alert">{errors.avatar||errors.form}</small>}
     <h2>{account.username}</h2><p>{account.email}</p><span className="dashboard-role">{roles[account.role]||account.role}</span>
-    <small>С нами с {new Date(account.date_joined).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</small>
+    <small>{tr("С нами с ")}{new Date(account.date_joined).toLocaleDateString(document.documentElement.lang,{day:'numeric',month:'long',year:'numeric'})}</small>
   </div>;
   const controls=<div className="dashboard-controls"><button onClick={()=>{
     if(settingsRef.current){settingsRef.current.open=true;settingsRef.current.scrollIntoView({block:'center'});settingsRef.current.querySelector('input')?.focus({preventScroll:true});}
-  }}>Редактировать личные данные</button><form action="/profile/sign-out" method="post"><input type="hidden" name="csrfmiddlewaretoken" value={csrf()}/>
+  }}>{tr("Редактировать личные данные")}</button><form action="/profile/sign-out" method="post"><input type="hidden" name="csrfmiddlewaretoken" value={csrf()}/>
     <button className={styles.accountLink}>{t('signOut')}</button></form></div>;
-  const settings=<details ref={settingsRef} className="dashboard-settings"><summary>Личные данные</summary><form onChange={()=>{setSaved(false);setErrors({});}} onSubmit={event=>{
+  const settings=<details ref={settingsRef} className="dashboard-settings"><summary>{tr("Личные данные")}</summary><form onChange={()=>{setSaved(false);setErrors({});}} onSubmit={event=>{
       event.preventDefault();setErrors({});setSaved(false);save.mutate(new FormData(event.currentTarget));
     }}>
       <fieldset className={styles.profileFields} disabled={save.isPending}>
@@ -96,7 +97,7 @@ function Editor({account}:{account:Account}) {
       {errors.form&&<small role="alert">{errors.form}</small>}
       {saved&&<span role="status">{t('saved')}</span>}
       <button className={styles.submit} disabled={save.isPending}>{t(save.isPending?'saving':'save')}</button>
-    </form><details><summary>Управление аккаунтом</summary><Action url="/profile/" method="DELETE" label="Удалить аккаунт и его данные" after={()=>location.assign('/register')}/></details></details>;
+    </form><details><summary>{tr("Управление аккаунтом")}</summary><Action url="/profile/" method="DELETE" label={tr("Удалить аккаунт и его данные")} after={()=>location.assign('/register')}/></details></details>;
   return <Activity identity={identity} controls={controls} settings={settings}/>;
 }
 

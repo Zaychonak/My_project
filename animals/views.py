@@ -1,3 +1,5 @@
+import re
+
 from django.db import transaction
 from django.db.models import F
 from .models import AnimalSupport
@@ -16,12 +18,18 @@ from .permission import IsAdminOrReadOnly, IsAuthorOrAdminOrReadOnly
 from .tasks import send_foster_status_email_task
 
 
+class ShelterSearchFilter(filters.SearchFilter):
+    # SQLite's LIKE ignores case only for ASCII; Django's iregex handles Cyrillic.
+    def get_search_terms(self, request):
+        return [re.escape(term) for term in super().get_search_terms(request)]
+
+
 class ShelterViewSet(viewsets.ModelViewSet):
     queryset = Shelter.objects.all().order_by('-created_at')
     permission_classes = [IsAdminOrReadOnly]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
-    filter_backends = [filters.SearchFilter]
-    search_fields = ['name', 'address', 'description']
+    filter_backends = [ShelterSearchFilter]
+    search_fields = ['$name', '$address', '$description']
 
     def get_serializer_class(self):
         if self.action == 'retrieve':

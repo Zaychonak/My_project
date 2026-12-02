@@ -6,25 +6,23 @@
 :global(:focus-visible) {outline:3px solid var(--ac2);outline-offset:2px}
 :global(header) {position:sticky;top:0;z-index:1;border-bottom:1px solid var(--ln);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
 .bar,:global(main),:global(footer) {width:min(1180px,calc(100% - 48px));margin-inline:auto}
-.bar,.controls,.swatches,.logo {display:flex;align-items:center}
+.bar,.logo {display:flex;align-items:center}
 .bar {justify-content:space-between;min-height:84px;gap:12px;flex-wrap:wrap;padding-block:12px}
 .logo {padding:0;border:0;background:transparent;text-align:left;gap:10px;line-height:1.05;font-size:18px}.logo svg {width:42px;color:var(--ac)}
-.controls {gap:12px}.controls button,.inputWrap button {width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;padding:0}
-.swatches span {width:20px;height:20px;border-radius:50%}.swatches [aria-pressed=true] span {outline:2px solid var(--ink);outline-offset:3px}
-.controls .mode {border:1px solid var(--ln);border-radius:50%;background:var(--sf)}
-.mode svg,.inputWrap svg {width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-:global(h1) {font:600 clamp(40px,5vw,72px)/1.03 'Fraunces Variable',Georgia,serif;letter-spacing:-.035em;margin:0}
+.inputWrap button {width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.inputWrap svg {width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:global(h1) {font:800 clamp(40px,5vw,72px)/1.08 'Nunito Variable',system-ui,sans-serif;letter-spacing:-.025em;margin:0}
 .content p {color:var(--mu);margin:16px 0 30px;max-width:40ch}
 .content form,.field {display:grid;gap:18px}.field {gap:6px}.field label {font-weight:700;font-size:14px}
 .inputWrap {position:relative}.inputWrap input {width:100%;height:48px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
 .inputWrap input[name=password] {padding-right:50px}.inputWrap button {position:absolute;right:4px;top:4px}
 .field small,.content form>small {font-size:14px;color:var(--mu)}
 :global([role=alert]) {color:var(--err)!important}
-:global(:root) {--err:#B3261E}:global([data-theme=dark]) {--err:#F2877F}
+:global(:root) {--err:#B3261E}
 .submit {border:0;border-radius:999px;background:var(--ac);color:var(--on);font-weight:800;min-height:48px;margin-top:4px;padding:10px 24px;transition:filter .16s}
 .submit:hover {filter:brightness(1.08)}.submit:disabled {opacity:.65;cursor:wait}
 :global(footer) {padding-block:20px;border-top:1px solid var(--ln);font-size:14px;color:var(--mu)}
-@media(max-width:480px){.bar{gap:4px}.swatches button{width:40px}.controls{gap:4px}.bar{justify-content:space-between}.content p{margin-bottom:24px}}
+@media(max-width:480px){.bar{gap:4px}.bar{justify-content:space-between}.content p{margin-bottom:24px}}
 @media(prefers-reduced-motion:reduce){.submit{transition:none}}
 :global(main) {max-width:550px;flex:1;display:grid;align-content:center;padding-block:40px}
 .content {min-width:0;background:var(--sf);border:1px solid var(--ln);border-radius:32px;padding:clamp(20px,5vw,46px)}
@@ -49,3 +47,7 @@
 .content,.inputWrap input,.inputWrap textarea{box-shadow:0 2px 12px color-mix(in srgb,var(--ac2) 12%,transparent);border-color:color-mix(in srgb,var(--ln) 78%,var(--sf))}
 
 .logo {color:var(--ink);text-decoration:none;width:fit-content}
+
+.preferences{display:flex;align-items:center;gap:6px}
+.mode{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--ln);border-radius:50%;background:var(--sf);color:var(--ac)}
+.mode svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

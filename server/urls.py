@@ -29,7 +29,7 @@ def home(request):
 urlpatterns = [
     path("", home, name="home"),
     *[path(slug, TemplateView.as_view(template_name="accounts/register.html", extra_context={"site_title": title}), name="site-" + slug)
-      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("clinic", "Ветклиника"), ("shelters", "Приюты"), ("applications", "Заявки"), ("lost-found", "Бюро находок"), ("stories", "Истории"))],
+      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("market", "Магазин"), ("clinic", "Ветклиника"), ("shelters", "Приюты"), ("applications", "Заявки"), ("lost-found", "Бюро находок"), ("stories", "Истории"))],
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
     path('', include('market.urls')),

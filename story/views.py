@@ -5,6 +5,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 
+from django.db.models import Q
 from .models import Story
 from .serializer import StorySerializer, StoryDetailSerializer, StoryCommentSerializer
 from .permission import IsAuthorOrAdminOrReadOnly
@@ -25,6 +26,8 @@ class StoryViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.is_authenticated and (user.is_superuser or getattr(user, 'role', None) == 'admin'):
             queryset = Story.objects.all()
+        elif user.is_authenticated and self.detail:
+            queryset = Story.objects.filter(Q(is_approved=True) | Q(author=user))
         else:
             queryset = Story.objects.filter(is_approved=True)
 
@@ -61,7 +64,7 @@ class StoryViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def my(self, request):
-        stories = Story.objects.filter(author=request.user)
+        stories = self.filter_queryset(Story.objects.filter(author=request.user))
         return Response(StorySerializer(stories, many=True, context={'request': request}).data)
 
     @swagger_auto_schema(

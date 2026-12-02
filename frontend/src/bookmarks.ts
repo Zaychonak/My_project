@@ -1,3 +1,4 @@
+import {tr} from './locale';
 import {useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {session,signed} from './forms';
@@ -13,7 +14,7 @@ export async function saveBookmark(key:string,add:boolean){
   const response=await fetch('/profile/bookmarks/',{method:add?'PUT':'DELETE',
     headers:{'Content-Type':'application/json','X-CSRFToken':session?.querySelector('input')?.value||''},
     body:JSON.stringify({key})});
-  if(!response.ok)throw new Error('Не удалось сохранить избранное.');
+  if(!response.ok)throw new Error(tr("Не удалось сохранить избранное."));
 }
 
 export function useBookmarks(storageKey:string){
@@ -21,7 +22,7 @@ export function useBookmarks(storageKey:string){
   const [guest,setGuest]=useState(()=>browserFavorites(storageKey));
   const saved=useQuery<string[]>({queryKey:['bookmarks'],enabled:signed,queryFn:async()=>{
     const res=await fetch('/profile/bookmarks/');
-    if(!res.ok)throw new Error('Не удалось загрузить избранное.');
+    if(!res.ok)throw new Error(tr("Не удалось загрузить избранное."));
     return res.json();
   }});
   const keys=signed?saved.data||[]:guest;

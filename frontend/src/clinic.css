@@ -1,0 +1,32 @@
+.service.clinic {padding-top:clamp(32px,5vw,68px)}
+.clinic .service-title h1 {line-height:1.15;padding-block:.05em}
+.clinic .service-title img {flex-shrink:0}
+.clinic-filters,.clinic-cabinet,.clinic-card,.clinic-dialog {background:var(--sf);border:1px solid var(--ln);border-radius:20px}
+.clinic-filters {display:grid;grid-template-columns:minmax(160px,1fr) minmax(155px,.6fr) auto;align-items:end;gap:18px;padding:18px;margin-bottom:20px}
+.clinic-filters .clinic-switch {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.clinic-switch input {width:20px;height:20px;accent-color:var(--ac)}
+.clinic-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.clinic-card {min-width:0;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;align-items:stretch;gap:12px;overflow-wrap:anywhere;background:color-mix(in srgb,var(--sf) 65%,var(--bg))}
+.clinic-card :is(p,ul,dl,h2,h3,details) {margin:0}
+.clinic-card h2 {font-size:26px}
+.clinic-card h3 {font-size:20px}
+.clinic-person {display:flex;align-items:center;gap:12px}
+.clinic-avatar {flex:none;width:64px;height:64px;object-fit:cover;display:grid;place-items:center;border-radius:50%;background:var(--ln);color:var(--ink);font-size:26px;font-weight:800}
+.clinic-badge {width:fit-content;display:inline-block;border-radius:99px;background:var(--ln);padding:3px 10px;font-size:13px;font-weight:750}
+.clinic-person .clinic-badge {margin-bottom:5px}
+.clinic .home-visit,.clinic .status-confirmed,.clinic .status-completed {background:color-mix(in srgb,var(--ac) 14%,var(--sf));color:var(--ac)}
+.clinic-rating {display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px}
+.clinic-rating span,.clinic-card-bottom strong {color:var(--ac)}
+.clinic-card dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.clinic-card dt {color:var(--mu)}
+.clinic-card dd {margin:0}
+.clinic-card-bottom {margin-top:auto;border-top:1px solid var(--ln);padding-top:14px}
+.clinic-card-bottom strong {font-size:22px;margin-left:6px}
+.clinic-card-bottom .actions {margin:10px 0 0;gap:8px}
+.clinic-cabinet {padding:18px 22px;margin:12px 0}
+.clinic-dialog {padding:24px;color:var(--ink);width:min(460px,calc(100% - 28px));max-height:85dvh;overflow:auto;box-shadow:0 18px 65px #241a1426}
+.clinic-dialog h2 {padding-right:42px}
+.clinic-dialog::backdrop {background:#22191480}
+.clinic-close {float:right;border-radius:50%;background:var(--bg);border:1px solid var(--ln);width:36px;height:36px;font-size:22px}
+@media(max-width:1050px){.clinic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.clinic-grid,.clinic-filters{grid-template-columns:1fr}.clinic-filters{gap:10px}.clinic .service-title{align-items:center}}

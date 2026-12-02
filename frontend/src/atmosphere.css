@@ -1,0 +1,76 @@
+/* The pattern sits behind the layout, so controls and text keep their contrast. */
+body {
+  background: url('./paw-pattern.svg') repeat, linear-gradient(155deg,var(--page-start),var(--page-end)) fixed;
+}
+.section-hero {
+  position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;
+  min-height:clamp(275px,26vw,350px);margin-bottom:24px;
+  background:linear-gradient(105deg,var(--page-start),var(--sf) 52%,var(--banner-end));
+  border:1px solid var(--ln);border-radius:26px;
+}
+.section-hero-copy {position:relative;z-index:1;width:56%;padding:clamp(22px,3.7vw,48px)}
+.site-main .section-hero h1 {font-size:clamp(36px,4.6vw,66px);line-height:1.08;overflow-wrap:break-word}
+.section-hero-copy p {margin:12px 0 0;max-width:50ch;color:var(--mu)}
+.section-hero-copy>button {margin-top:18px}
+.section-hero-photo {
+  position:absolute;inset:0 0 0 auto;width:48%;height:100%;object-fit:cover;object-position:center 28%;
+  mask-image:linear-gradient(to right,transparent,#000 32%),linear-gradient(to top,transparent,#000 11%);
+  mask-composite:intersect;
+}
+.card-image-frame {display:block;overflow:hidden}
+.card-image-frame>img {display:block}
+.card-image-frame:has(>.community-photo){border-radius:12px;margin-bottom:16px}
+.card-image-frame>.community-photo{margin:0}
+.card-image-frame:has(>.clinic-avatar){flex:none;border-radius:50%}
+.story-card .card-image-frame {position:relative;z-index:0}
+.story-byline:has(.story-menu[open]) {position:relative;z-index:2}
+.shelter-cover {overflow:hidden}
+.action-arrow,.care a>span,.home-notices .outline span {display:inline-block}
+
+@media(max-width:650px){
+  .section-hero {min-height:0}
+  .section-hero-copy {width:100%;padding:22px 22px 6px}
+  .section-hero-photo {position:static;width:100%;height:clamp(180px,50vw,260px);
+    mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 94%,transparent)}
+}
+@keyframes card-arrival {from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  :is(.animal-card,.shelter-card,.shelter-pets>div,.notice-card,.clinic-card,.story-card,.service-grid article,.dashboard-cards article,.list article,.panel) {
+    animation:card-arrival .42s cubic-bezier(.22,1,.36,1) backwards;
+    transition:transform .35s cubic-bezier(.22,1,0.36,1),box-shadow .35s ease,border-color .35s ease;
+  }
+  :is(.card-image-frame,.shelter-cover,.pet-frame)>img {transition:transform .5s ease}
+  :is(.primary,.outline,.story-create,.chat-toggle,.site-nav a,.dashboard-stats button,button[type=submit],.action-form button,.story-read) {
+    transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,background-color .25s ease;
+  }
+  :is(.action-arrow,.care a>span,.home-notices .outline span) {transition:transform .25s ease}
+  @media(hover:hover) and (pointer:fine){
+    :is(.animal-card,.shelter-card,.shelter-pets>div,.notice-card,.clinic-card,.story-card,.service-grid article,.dashboard-cards article,.list article,.panel):hover {
+      transform:translateY(-6px);box-shadow:0 18px 36px rgba(92,58,38,.12);border-color:var(--ac2);
+    }
+    :is(.animal-card,.shelter-card,.notice-card,.clinic-card,.story-card,.service-grid article,.dashboard-cards article):hover > :is(.card-image-frame,.shelter-cover,.pet-frame)>img,
+    .clinic-card:hover>.clinic-person .card-image-frame>img,.shelter-pets>div:hover .card-image-frame>img {transform:scale(1.04)}
+    :is(.primary,.outline,.story-create,.chat-toggle,.site-nav a,.dashboard-stats button,button[type=submit],.action-form button,.story-read):hover:not(:disabled) {
+      transform:translateY(-2px);box-shadow:0 7px 18px rgba(133,82,50,.17);
+    }
+    :is(button,a):hover .action-arrow,.care a:hover>span,.home-notices .outline:hover span {transform:translateX(4px)}
+  }
+  :is(.animal-card,.shelter-card,.shelter-pets>div,.notice-card,.clinic-card,.story-card,.service-grid article,.dashboard-cards article,.list article,.panel):active {transform:translateY(-2px) scale(.99)}
+}
+
+:is(.notice-card,.animal-card,.story-card,.animal-directory article,.shelter-pets>div){
+  border:1px solid rgba(210,185,165,.45);border-radius:24px;background:var(--postcard);
+  box-shadow:0 2px 6px rgba(115,78,52,.04),0 12px 32px rgba(115,78,52,.08);
+}
+.story-card>.card-image-frame{margin:0 12px;border-radius:18px}
+.animal-card>.pet-frame{margin:12px 12px 0;border-radius:18px}
+.animal-directory article>.card-image-frame{border-radius:18px;margin:-10px -10px 16px}
+.animal-directory .community-photo{mask-image:none;border-radius:0;aspect-ratio:16/10;object-position:center 25%}
+.shelter-pets>div>.card-image-frame{border-radius:18px}
+@media(min-width:951px){
+  .lost-found .notice-grid:has(>:nth-child(2):last-child),.stories-grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lost-found .notice-grid:has(>:only-child){grid-template-columns:1fr}
+  .lost-found .notice-card:only-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+  .lost-found .notice-card:only-child .notice-picture{margin:12px}
+  .lost-found .notice-card:only-child .notice-actions{margin-top:10px}
+}

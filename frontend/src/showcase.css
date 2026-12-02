@@ -1,0 +1,22 @@
+.home-showcase{display:grid;gap:clamp(38px,5vw,72px);scroll-margin-top:150px}
+.home-showcase .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.home-showcase .section-heading h2{margin:0;font-size:clamp(26px,3.5vw,43px);line-height:1.12}
+.home-showcase .home-notices{margin:0}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 0;padding:20px;background:var(--sf);border:1px solid var(--ln);border-radius:24px}
+.home-stats div{display:flex;flex-direction:column-reverse;justify-content:center;padding-inline:12px;border-inline-start:2px solid var(--ac2)}
+.home-stats dt,.home-pet-copy small{color:var(--mu)}
+.home-stats dd{margin:0;color:var(--ac);font-size:clamp(24px,3vw,38px);font-weight:800}
+.home-stats dd p{font-size:14px}
+.home-pet-grid,.home-row{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.home-pet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-pet{display:flex;flex-direction:column;padding:12px;border-radius:24px;background:var(--postcard);border:1px solid var(--ln);box-shadow:0 10px 24px #55301b12}
+.home-pet .card-image-frame{border-radius:17px}
+.home-pet img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 25%}
+.home-pet-copy{flex:1;display:flex;flex-direction:column;align-items:start;gap:6px;padding:12px 4px 2px}
+.home-pet-copy h3{margin:0;font-size:24px}
+.home-pet-copy label{display:grid;width:100%;gap:3px;font-size:14px}
+.home-pet-copy progress{width:100%;height:8px;accent-color:var(--ac)}
+.home-pet-copy a{margin-top:auto}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-pet{transition:transform .35s ease,box-shadow .35s ease}.home-pet:hover{transform:translateY(-6px);box-shadow:0 18px 36px #5c3a261f}.home-pet:hover img{transform:scale(1.04)}}
+@media(max-width:850px){.home-pet-grid,.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-pet-grid,.home-row{grid-template-columns:1fr}.home-stats{padding:14px}}

@@ -1,5 +1,4 @@
 .care-chat {
-  --sage: #526b51;
   position: fixed; z-index: 12;
   right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
   display: grid; justify-items: end; gap: 10px; color: var(--ink);
@@ -11,7 +10,7 @@
   box-shadow: 0 10px 36px #38281728; overflow: hidden;
 }
 .chat-toggle, .care-chat form button {
-  display: inline-flex; gap: 8px; align-items: center; background: var(--sage); color: #fffaf3;
+  display: inline-flex; gap: 8px; align-items: center; background: var(--ac); color: var(--on);
   font: inherit; font-weight: 750; border: none; border-radius: 24px; padding: 11px 16px;
 }
 .chat-toggle {box-shadow: 0 4px 18px #38281730}
@@ -22,7 +21,7 @@
 .chat-log {overflow-y: auto; overscroll-behavior: contain; padding: 14px}
 .chat-bubble, .chat-error {width: fit-content; max-width: 92%; padding: 9px 13px; margin: 0 0 10px; background: var(--bg); border-radius: 15px 15px 15px 4px; white-space: pre-wrap; overflow-wrap: anywhere}
 .chat-bubble b {display: block; font-size: .78rem}
-.chat-question {margin-left: auto; background: color-mix(in srgb, var(--sf) 76%, #829b77); border-radius: 15px 15px 4px 15px}
+.chat-question {margin-left: auto; background: color-mix(in srgb, var(--sf) 76%, var(--ac2)); border-radius: 15px 15px 4px 15px}
 .chat-error button {display: block; padding: 4px 0; color: var(--ink); background: none; border: none; text-decoration: underline}
 .chat-wait {font-size: .9rem; margin: 4px}
 .care-chat form {border-top: 1px solid var(--ln)}

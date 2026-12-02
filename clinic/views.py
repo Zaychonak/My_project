@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 
@@ -26,7 +27,7 @@ class PetViewSet(viewsets.ModelViewSet):
         if user.is_superuser or getattr(user, 'role', None) == 'admin':
             return Pet.objects.all().order_by('-created_at')
         if getattr(user, 'role', None) == 'doctor':
-            return Pet.objects.filter(appointments__doctor__user=user).distinct().order_by('-created_at')
+            return Pet.objects.filter(Q(owner=user) | Q(appointments__doctor__user=user)).distinct().order_by('-created_at')
         return Pet.objects.filter(owner=user).order_by('-created_at')
 
     @action(detail=True, methods=['get'])

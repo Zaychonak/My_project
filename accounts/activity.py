@@ -39,7 +39,7 @@ def activity(request):
     favorites = []
     for key in keys:
         if key in EXAMPLES:
-            favorites.append(item(EXAMPLES[key], "Питомец из галереи", "/#animals", image=f"/static/island/{key}.webp", action="Посмотреть питомца"))
+            favorites.append(item(EXAMPLES[key], "Питомец из галереи", "/animals", image=f"/static/island/{key}.webp", action="Посмотреть питомца"))
         elif key.isdigit() and int(key) in animals:
             animal = animals[int(key)]
             favorites.append(item(animal.name, animal.get_status_display(), f"/animals?id={key}", image=animal.photo.url if animal.photo else None, action="Открыть анкету"))
@@ -63,10 +63,12 @@ def activity(request):
         "applications": [item(a.animal.name, f"{a.get_application_type_display()} · {a.get_status_display()}", "/applications") for a in applications],
         "announcements": [
             *[item(a.name, a.get_status_display(), f"/animals?id={a.pk}") for a in user.added_animals.all()],
-            *[item(n.title, "Поиск завершён" if n.is_resolved else n.get_post_type_display(), "/lost-found") for n in user.lost_found_posts.all()],
+            *[item(n.title, "Поиск завершён" if n.is_resolved else n.get_post_type_display(), "/lost-found", notice_id=n.pk) for n in user.lost_found_posts.all()],
         ],
         "clinic": [
-            *[item(p.name, p.get_species_display(), f"/clinic?tab=doctors&pet={p.pk}",
+            *[item(p.name, " · ".join(filter(None, [p.get_species_display(), p.breed, p.get_gender_display() if p.gender else None,
+                                       f"{p.age_months} мес.", f"{p.weight_kg} кг" if p.weight_kg is not None else None])),
+                   f"/clinic?tab=doctors&pet={p.pk}", pet_id=p.pk,
                    image=f"/pets/{p.pk}/portrait/" if p.photo else None, action="Записаться к врачу",
                    notes=[f"Прививка · {v.vaccine_name} · {v.date_given:%d.%m.%Y}" for v in p.vaccinations.all()] or ["Прививки пока не указаны"])
               for p in user.pets.prefetch_related("vaccinations").order_by("-pk")],

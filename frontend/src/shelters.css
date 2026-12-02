@@ -1,0 +1,13 @@
+main.site-main:has(.shelters){max-width:1200px;width:min(1200px,calc(100% - 32px))}
+.language-select{font:inherit;font-weight:750;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:7px 10px}
+.shelter-tools{display:flex;align-items:end;gap:16px;margin:24px 0}.shelter-tools label{flex:1}
+.shelter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.shelter-card{background:var(--sf);border:1px solid var(--ln);border-radius:24px;overflow:hidden;box-shadow:0 8px 24px #3e27230c}
+.shelter-cover{height:clamp(160px,20vw,240px);background:linear-gradient(120deg,var(--ln),var(--bg));position:relative;display:grid;place-items:center}
+.shelter-cover img{width:100%;height:100%;object-fit:cover;object-position:center 30%}.shelter-art{width:46%;height:75%}
+.shelter-cover span{position:absolute;bottom:12px;left:16px;background:var(--bg);border-radius:20px;padding:5px 12px;font-weight:750}
+.shelter-info{padding:20px;overflow-wrap:anywhere}.shelter-info address{font-style:normal;display:grid;gap:6px}.shelter-info address span{color:var(--ac);display:inline-block;width:1.3em}
+.shelter-edit{background:var(--bg);border:1px solid var(--ln);border-radius:50%;width:40px;height:40px}
+.shelter-pets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:10px;margin-top:16px}
+.shelter-pets>div{display:grid;align-content:start;gap:5px;background:var(--bg);padding:10px;border-radius:12px}.shelter-pets img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px}
+@media(max-width:730px){.shelter-grid{grid-template-columns:1fr}.shelter-tools{flex-wrap:wrap}}

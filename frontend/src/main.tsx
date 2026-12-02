@@ -1,3 +1,5 @@
+import {tr} from './locale';
+import {LostFound} from './lost-found';
 import {Chat} from './chat';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -5,43 +7,41 @@ import { QueryClient, QueryClientProvider, useMutation } from '@tanstack/react-q
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import i18next from 'i18next';
+import {accountText as t,LanguageSelect} from './locale';
+import {Shelters} from './shelters';
+import {Stories} from "./stories";
 import {Community,Directory} from "./community";
 import { Home, Animals, SiteNav } from './home';
-import { Shop, Clinic } from './services';
+import {Shop} from './services';
+import {Clinic} from './clinic';
 import './site.css';
 import { ProfilePage } from './profile';
-import ru from './ru.json';
-import { palettes } from './palettes';
 import '@fontsource-variable/nunito/index.css';
-import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/nunito/wght-italic.css';
 import './tokens.css';
 import styles from './register.module.css';
+import './atmosphere.css';
 
-void i18next.init({lng:'ru', resources:{ru:{translation:ru}},  interpolation:{escapeValue:false}});
-const t = i18next.t.bind(i18next);
-const paletteNames = Object.keys(palettes) as (keyof typeof palettes)[];
-const root = document.documentElement;
+function readNightMode() {
+  try { return JSON.parse(localStorage.getItem('os.theme') || 'null')?.theme === 'dark'; }
+  catch { return false; }
+}
+document.documentElement.dataset.theme = readNightMode() ? 'dark' : 'light';
 
-function ThemeControls() {
-  const [palette, setPalette] = useState(root.dataset.palette || 'terracotta');
-  const [dark, setDark] = useState(root.dataset.theme === 'dark');
-  function change(next: string, night: boolean) {
-    const theme = night ? 'dark' : 'light';
-    root.dataset.palette = next;
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
-    setPalette(next);
-    setDark(night);
-    try { localStorage.setItem('os.theme', JSON.stringify({palette:next,theme})); } catch {}
+function ThemeSwitch() {
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
+  const label = tr(dark ? 'Включить дневной режим' : 'Включить ночной режим');
+  function toggle() {
+    const theme = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('os.theme', JSON.stringify({palette:'caramel', theme})); } catch {}
+    setDark(!dark);
   }
-  return <div className={styles.controls}>
-    <div role="group" aria-label={t('palette')} className={styles.swatches}>{paletteNames.map(name =>
-      <button key={name} type="button" title={t(name)} aria-label={t(name)} aria-pressed={palette===name}
-        onClick={()=>change(name,dark)}><span style={{background:`linear-gradient(135deg,${palettes[name].light.ac} 50%,${palettes[name].light.ac2} 50%)`}} /></button>)}</div>
-    <button className={styles.mode} onClick={()=>change(palette,!dark)} aria-label={t(dark?'day':'night')} title={t(dark?'day':'night')}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{dark ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></> : <path d="M20.5 14a8.6 8.6 0 0 1-10.7-10.7A8.8 8.8 0 1 0 20.5 14Z"/>}</svg>
-    </button></div>;
+  return <button className={styles.mode} type="button" onClick={toggle} aria-label={label} title={label}>
+    <svg aria-hidden="true" viewBox="0 0 24 24">{dark
+      ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>
+      : <path d="M20.5 14a8.6 8.6 0 0 1-10.7-10.7A8.8 8.8 0 1 0 20.5 14Z"/>}</svg>
+  </button>;
 }
 
 function Paw() {
@@ -51,7 +51,7 @@ function Paw() {
 }
 
 function Logo() {
-  return <a href="/" className={styles.logo} aria-label="Островок Заботы — на главную"><Paw/>
+  return <a href="/" className={styles.logo} aria-label={tr("Островок Заботы — на главную")}><Paw/>
     <strong>{t('brand1')}<br/>{t('brand2')}</strong></a>;
 }
 
@@ -69,7 +69,7 @@ class RegistrationError extends Error {
 async function createAccount(data: Fields): Promise<string> {
   let response: Response;
   try {
-    response = await fetch('/register/', {method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Accept-Language':'ru'},body:JSON.stringify(data)});
+    response = await fetch('/register/', {method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Accept-Language':document.documentElement.lang},body:JSON.stringify(data)});
   } catch { throw new Error(t('network')); }
   if (response.status===201) return data.username;
   throw new RegistrationError(await response.json().catch(()=>({})));
@@ -126,18 +126,18 @@ function Page() {
 
   const path = location.pathname;
   const account = path === '/profile' || path === '/register';
-  return <div className={styles.page} onClickCapture={showPaws}>
-    <header><div className={styles.bar}><Logo/><SiteNav/><ThemeControls/></div></header>
+  return <div className={styles.page} data-page={path} onClickCapture={showPaws}>
+    <header><div className={styles.bar}><Logo/><SiteNav/><div className={styles.preferences}><LanguageSelect/><ThemeSwitch/></div></div></header>
     {path==='/profile' && document.getElementById('profile-session')?.dataset.authenticated==='yes' ? <main className="dashboard-main"><ProfilePage/></main> : account ? <main><section className={styles.content}>
       <button type="button" className={styles.emblem} aria-label={t('paws')}><Paw/></button>
       {location.pathname === '/profile' ? <ProfilePage/> : <Registration/>}
-    </section></main> : <main className="site-main">{path === '/shop' ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' || path === '/shelters' || path === '/applications' || path === '/lost-found' ? <Community path={path}/> : <Home/>}</main>}
+    </section></main> : <main className="site-main">{(path === '/shop' || path === '/market') ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' ? <Stories/> : path === '/lost-found' ? <LostFound/> : path === '/shelters' ? <Shelters/> : path === '/applications' ? <Community path={path}/> : <Home/>}</main>}
     <footer className="site-footer">
-      <div className="footer-intro"><Logo/><p>Твой мостик от дороги к дому. Место, где забота становится действием, а у каждого хвостика появляется надежда.</p></div>
-      <nav aria-label="Навигация в подвале"><h2>Навигация</h2><a href="/animals">Найти друга</a><a href="/shelters">Приюты</a><a href="/animals?status=needs_foster">Временный дом</a><a href="/stories">Истории</a></nav>
-      <nav aria-label="Медицина"><h2>Медицина</h2><a href="/clinic">Ветеринарные клиники</a></nav>
-      <div><h2>Мы рядом</h2><p>💗 Помощь животным<br/>🐾 Добрые истории<br/>🏡 Новые семьи</p></div>
-      <small>© 2026 Островок Заботы. Создано с любовью к животным ❤️</small>
+      <div className="footer-intro"><Logo/><p>{tr("Твой мостик от дороги к дому. Место, где забота становится действием, а у каждого хвостика появляется надежда.")}</p></div>
+      <nav aria-label={tr("Навигация в подвале")}><h2>{tr("Навигация")}</h2><a href="/animals">{tr("Найти друга")}</a><a href="/shelters">{tr("Приюты")}</a><a href="/animals?status=needs_foster">{tr("Временный дом")}</a><a href="/lost-found">{tr("Потеряшки")}</a><a href="/stories">{tr("Истории")}</a></nav>
+      <nav aria-label={tr("Медицина")}><h2>{tr("Медицина")}</h2><a href="/clinic">{tr("Ветеринарные клиники")}</a></nav>
+      <nav aria-label={tr("Мы рядом")}><h2>{tr("Мы рядом")}</h2><a href="/animals">{tr("Помощь животным")}</a><a href="/stories">{tr("Добрые истории")}</a><a href="/shelters">{tr("Новые семьи")}</a></nav>
+      <small>{tr("© 2026 Островок Заботы. Создано с любовью к животным ❤️")}</small>
     </footer>
     <Chat/>
     {trail && <span key={trail.id} aria-hidden="true" className={styles.trail}
