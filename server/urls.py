@@ -1,3 +1,4 @@
+from animals import map_api
 from django.contrib import admin
 from django.views.generic import TemplateView
 from django.shortcuts import render
@@ -27,9 +28,12 @@ def home(request):
 
 
 urlpatterns = [
+    path("api/map/markers/", map_api.markers),
+    path("api/map/sightings/", map_api.sightings),
+    path("api/map/subscriptions/", map_api.subscriptions),
     path("", home, name="home"),
     *[path(slug, TemplateView.as_view(template_name="accounts/register.html", extra_context={"site_title": title}), name="site-" + slug)
-      for slug, title in (("animals", "Животные"), ("shop", "Магазин"), ("market", "Магазин"), ("clinic", "Ветклиника"), ("shelters", "Приюты"), ("applications", "Заявки"), ("lost-found", "Бюро находок"), ("stories", "Истории"))],
+      for slug, title in (("map", "Карта"), ("animals", "Животные"), ("shop", "Магазин"), ("market", "Магазин"), ("clinic", "Ветклиника"), ("shelters", "Приюты"), ("applications", "Заявки"), ("lost-found", "Бюро находок"), ("stories", "Истории"))],
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
     path('', include('market.urls')),

@@ -2,7 +2,12 @@ from django.db import models
 from django.conf import settings
 
 
-class Shelter(models.Model):
+from .geography import Located, public_center
+from django.core.validators import MinValueValidator, MaxValueValidator
+import uuid
+
+
+class Shelter(Located):
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True, null=True)
     address = models.CharField(max_length=255)
@@ -84,7 +89,20 @@ class FosterApplication(models.Model):
         return f'Заявка #{self.id} на {self.animal.name} от {self.user.username}'
 
 
-class LostFound(models.Model):
+class LostFound(Located):
+    approx_radius_m = models.PositiveIntegerField(default=350, validators=[MinValueValidator(300), MaxValueValidator(3000)])
+    privacy_seed = models.UUIDField(default=uuid.uuid4, editable=False)
+    public_latitude = models.FloatField(null=True, editable=False)
+    public_longitude = models.FloatField(null=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        fields = kwargs.get("update_fields")
+        if fields is None or {"latitude", "longitude"}.intersection(fields):
+            self.public_latitude, self.public_longitude = public_center(self.latitude, self.longitude, self.privacy_seed)
+            if fields is not None:
+                kwargs["update_fields"] = set(fields) | {"public_latitude", "public_longitude"}
+        super().save(*args, **kwargs)
+
     class Type(models.TextChoices):
         LOST = 'lost', 'Потеряно'
         FOUND = 'found', 'Найдено'
@@ -121,3 +139,34 @@ class AnimalSupport(models.Model):
     animal = models.ForeignKey(Animal, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class HelpPoint(Located):
+    name = models.CharField(max_length=180)
+    kind = models.CharField(max_length=12, choices=[("shop", "Зоомагазин"), ("help_point", "Пункт помощи")])
+    address = models.CharField(max_length=255)
+    phone = models.CharField(max_length=40, blank=True)
+    hours = models.CharField(max_length=150, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Sighting(models.Model):
+    notice = models.ForeignKey(LostFound, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    comment = models.TextField(blank=True)
+    photo = models.ImageField(upload_to="sightings/", blank=True)
+    seen_at = models.DateTimeField()
+
+
+class MapSubscription(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    radius_km = models.FloatField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "latitude", "longitude", "radius_km"], name="unique_map_subscription")]

@@ -31,7 +31,11 @@ class Pet(models.Model):
         return f'{self.name} ({self.get_species_display()}) — {self.owner.username}'
 
 
-class DoctorProfile(models.Model):
+from animals.geography import Located
+
+
+class DoctorProfile(Located):
+    phone = models.CharField(max_length=40, blank=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='doctor_profile')
     specialization = models.CharField(max_length=150)
     experience_years = models.PositiveSmallIntegerField(default=1)

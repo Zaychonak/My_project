@@ -12,6 +12,7 @@ from django.utils import timezone
 from accounts.models import Profile
 from animals.models import Animal, AnimalSupport, FosterApplication, LostFound, SavedAnimal, Shelter
 from market.demo import seed_market
+from animals.map_demo import place, seed_places
 from story.demo_stories import STORIES
 from story.models import Story, StoryComment
 
@@ -138,5 +139,8 @@ class Command(BaseCommand):
                 "post_type": kind, "species": animals[slug].species, "location": "Душанбе, " + district,
                 "description": description + " Демонстрационное объявление.",
                 "contact_phone": "+992000000003", "event_date": timezone.localdate() - timedelta(days=days)})
+            lat, lng = [(38.5762,68.7870),(38.5644,68.7521),(38.5321,68.7612),(38.5558,68.8061)][days]
+            place(notice, district.split(',')[0], lat, lng)
             attach_photo(notice, slug)
+        seed_places(shelter, second)
         self.stdout.write(self.style.SUCCESS("Демо-каталог готов."))

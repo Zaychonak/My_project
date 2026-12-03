@@ -34,10 +34,11 @@ export function Action({url,method='POST',data={},inputs=[],label,success=tr("С
     const payload={...data};
     let withFile=false;
     for(const [key,value] of Array.from(form.entries())) {
+      if ((key==='latitude'||key==='longitude') && value==='') form.delete(key);
       if(value instanceof File){if(value.size)withFile=true;else form.delete(key);}
     }
     if(withFile){for(const [key,value] of Object.entries(data))form.set(key,String(value));operation.mutate(form);return;}
-    for(const [key,value] of new FormData(e.currentTarget))if(typeof value==='string'&&(value!=='' || method==='PATCH'))payload[key]=key==='appointment_date'?new Date(value).toISOString():value;
+    for(const [key,value] of form)if(typeof value==='string'&&(value!=='' || method==='PATCH'))payload[key]=key==='appointment_date'?new Date(value).toISOString():value;
     operation.mutate(payload);
   }}>{inputs.map(f=><label key={f.key}>{f.label}{f.options?<select name={f.key} defaultValue={f.value??''} required={!f.optional}><option value="">{tr("Выберите")}</option>{f.options.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>:f.type==='textarea'?<textarea name={f.key} rows={4} defaultValue={f.value} required={!f.optional}/>:<input name={f.key} type={f.type||'text'} accept={f.type==='file'?'image/*':undefined} defaultValue={f.type==='file'?undefined:f.value} required={!f.optional} min={f.min} max={f.max}/>}</label>)}
     <button className={inputs.length?'primary':'outline'} disabled={operation.isPending}>{label}</button>

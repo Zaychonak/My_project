@@ -1,3 +1,4 @@
+
 import {tr} from './locale';
 import {LostFound} from './lost-found';
 import {Chat} from './chat';
@@ -21,6 +22,8 @@ import '@fontsource-variable/nunito/wght-italic.css';
 import './tokens.css';
 import styles from './register.module.css';
 import './atmosphere.css';
+
+const AnimalMap=React.lazy(()=>import('./map').then(m=>({default:m.AnimalMap})));
 
 function readNightMode() {
   try { return JSON.parse(localStorage.getItem('os.theme') || 'null')?.theme === 'dark'; }
@@ -131,7 +134,7 @@ function Page() {
     {path==='/profile' && document.getElementById('profile-session')?.dataset.authenticated==='yes' ? <main className="dashboard-main"><ProfilePage/></main> : account ? <main><section className={styles.content}>
       <button type="button" className={styles.emblem} aria-label={t('paws')}><Paw/></button>
       {location.pathname === '/profile' ? <ProfilePage/> : <Registration/>}
-    </section></main> : <main className="site-main">{(path === '/shop' || path === '/market') ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' ? <Stories/> : path === '/lost-found' ? <LostFound/> : path === '/shelters' ? <Shelters/> : path === '/applications' ? <Community path={path}/> : <Home/>}</main>}
+    </section></main> : <main className="site-main">{path === '/map' ? <React.Suspense fallback={<p>{tr('Загружаем…')}</p>}><AnimalMap/></React.Suspense> : (path === '/shop' || path === '/market') ? <Shop/> : path === '/clinic' ? <Clinic/> : path === '/animals' ? <Directory examples={<Animals home/>}/> : path === '/stories' ? <Stories/> : path === '/lost-found' ? <LostFound/> : path === '/shelters' ? <Shelters/> : path === '/applications' ? <Community path={path}/> : <Home/>}</main>}
     <footer className="site-footer">
       <div className="footer-intro"><Logo/><p>{tr("Твой мостик от дороги к дому. Место, где забота становится действием, а у каждого хвостика появляется надежда.")}</p></div>
       <nav aria-label={tr("Навигация в подвале")}><h2>{tr("Навигация")}</h2><a href="/animals">{tr("Найти друга")}</a><a href="/shelters">{tr("Приюты")}</a><a href="/animals?status=needs_foster">{tr("Временный дом")}</a><a href="/lost-found">{tr("Потеряшки")}</a><a href="/stories">{tr("Истории")}</a></nav>

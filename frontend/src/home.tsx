@@ -13,7 +13,7 @@ const pets = [
 const photo=(id:string)=>'/static/island/'+id+'.webp';
 
 export function SiteNav() {
-  return <nav className="site-nav" aria-label={tr("Разделы сайта")}>{Object.entries({'/':tr("Главная"),'/animals':tr("Животные"),'/shelters':tr("Приюты"),'/lost-found':tr("Потеряшки"),'/stories':tr("Истории"),'/clinic':tr("Ветклиника"),'/market':tr("Магазин"),'/profile':tr("Профиль")}).map(([url,label])=>
+  return <nav className="site-nav" aria-label={tr("Разделы сайта")}>{Object.entries({'/':tr("Главная"),'/animals':tr("Животные"),'/shelters':tr("Приюты"),'/lost-found':tr("Потеряшки"),'/map':tr("Карта"),'/stories':tr("Истории"),'/clinic':tr("Ветклиника"),'/market':tr("Магазин"),'/profile':tr("Профиль")}).map(([url,label])=>
     <a key={url} href={url} aria-current={(location.pathname===url||(url==='/market'&&location.pathname==='/shop'))?'page':undefined}>{label}</a>)}</nav>;
 }
 

@@ -1,3 +1,4 @@
+import {mapFields,focusMapCard} from './map-fields';
 import {SectionHero} from './section-hero';
 import {tr} from './locale';
 import {petFields,vaccinationFields} from './pet-fields';
@@ -10,7 +11,7 @@ export type Doctor={id:number;user:number;doctor_username:string;specialization:
 type Pet={id:number;photo:string|null;owner:number;name:string;species_display:string;age_months:number;weight_kg:string|null;breed:string;vaccinations:{id:number;vaccine_name:string;date_given:string}[]};
 type Visit={id:number;patient:number;pet_name:string;doctor_name:string;status_display:string;status:string;appointment_date:string;doctor_notes:string;complaint:string};
 const userId=Number(session?.dataset.user);
-const doctorFields:Input[]=[{key:'specialization',label:tr("Специализация")},{key:'consultation_price',label:tr("Стоимость приёма")},
+const doctorFields:Input[]=[...mapFields,{key:"phone",label:tr("Телефон"),optional:true},{key:'specialization',label:tr("Специализация")},{key:'consultation_price',label:tr("Стоимость приёма")},
   {key:'experience_years',label:tr("Стаж в годах"),type:'number',min:0},{key:'clinic_address',label:tr("Адрес клиники"),optional:true},
   {key:'bio',label:tr("О враче"),type:'textarea',optional:true},{key:'photo',label:tr("Портрет"),type:'file',optional:true},
   {key:'is_available',label:tr("Ведёт приём"),options:[['true',tr("Да")],['false',tr("Нет")]],value:'true'},
@@ -82,7 +83,7 @@ export function DoctorDialog({selection,close}:{selection:Selection;close:()=>vo
 export function DoctorCard({doctor:d,open}:{doctor:Doctor;open:(s:Selection)=>void}){
   const stars=Math.round(d.average_rating);
   const years=new Intl.PluralRules(document.documentElement.lang).select(d.experience_years);
-  return <article className="clinic-card">
+  return <article className="clinic-card" id={"doctor-"+d.id} ref={focusMapCard}>
     <div className="clinic-person">
       {d.photo?<span className="card-image-frame"><img className="clinic-avatar" src={d.photo} alt=""/></span>:<span className="clinic-avatar" aria-hidden="true">{d.doctor_username.slice(0,1).toUpperCase()}</span>}
       <div><span className="clinic-badge">{d.specialization}</span><h2>{d.doctor_username}</h2></div>

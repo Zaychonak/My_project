@@ -1,3 +1,4 @@
+import {mapFields,focusMapCard} from './map-fields';
 import {SectionHero} from './section-hero';
 import {tr} from './locale';
 import React,{useEffect,useRef,useState} from 'react';
@@ -9,7 +10,7 @@ type Pet={id:number;name:string;age_months:number;photo:string|null;status:strin
 function ShelterForm({s,close}:{s?:Shelter;close:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{ref.current?.showModal()},[]);
-  const fields:Input[]=[{key:'name',label:tr("Название")},{key:'description',label:tr("О приюте"),type:'textarea',optional:true},
+  const fields:Input[]=[...mapFields,{key:'name',label:tr("Название")},{key:'description',label:tr("О приюте"),type:'textarea',optional:true},
     {key:'address',label:tr("Адрес")},{key:'phone',label:tr("Телефон"),type:'tel'},{key:'email',label:tr("Почта"),type:'email',optional:true},{key:'photo',label:tr("Фотография"),type:'file',optional:true}];
   const url=s?'/shelters/'+s.id+'/':'/shelters/';
   return <dialog className="notice-dialog" ref={ref} onCancel={close} aria-labelledby="shelter-dialog-title"><button className="notice-close" onClick={close} aria-label={tr("Закрыть окно")}>×</button>
@@ -20,7 +21,7 @@ function ShelterForm({s,close}:{s?:Shelter;close:()=>void}){
 function House(){return <svg aria-hidden="true" viewBox="0 0 200 115" className="shelter-art"><ellipse cx="100" cy="102" rx="76" ry="7" fill="var(--ln)"/><g stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round"><path d="M53 58l47-37 47 37v42H53z" fill="var(--ac2)"/><path d="m42 59 58-46 58 46-8 8-50-39-50 39z" fill="var(--sf)"/><path d="M83 101V78a17 17 0 0 1 34 0v23" fill="var(--ac)"/></g></svg>;}
 export function ShelterCard({s,edit}:{s:Shelter;edit?:()=>void}){
   const [open,setOpen]=useState(false);
-  return <article className="shelter-card"><div className="shelter-cover">{s.photo?<img src={s.photo} alt={s.name}/>:<House/>}
+  return <article className="shelter-card" id={"shelter-"+s.id} ref={focusMapCard}><div className="shelter-cover">{s.photo?<img src={s.photo} alt={s.name}/>:<House/>}
     <span>{tr("Питомцев в приюте: ")}{s.animals_count}</span></div><div className="shelter-info"><h2>{s.name}</h2><p>{s.description}</p>
     <address><div><span aria-label={tr("Адрес")}>⌖</span> {s.address}</div>
       <div><span aria-label={tr("Телефон")}>☎</span> {s.phone.match(/\d/)?<a href={'tel:'+s.phone.replace(/[^+\d]/g,'')}>{s.phone}</a>:s.phone}</div>

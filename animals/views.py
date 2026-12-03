@@ -152,12 +152,26 @@ class FosterApplicationViewSet(viewsets.ModelViewSet):
         serializer.save()
 
 
+class NoticeSearch(filters.SearchFilter):
+    def filter_queryset(self, request, queryset, view):
+        from .map_validation import public_text, district_label
+        terms = [t.casefold() for t in self.get_search_terms(request)]
+        if not terms:
+            return queryset
+        ids = []
+        for n in queryset.only('title','description','location','district'):
+            visible = ' '.join((public_text(n.title), public_text(n.description), district_label(n))).casefold()
+            if all(t in visible for t in terms):
+                ids.append(n.pk)
+        return queryset.filter(pk__in=ids)
+
+
 class LostFoundViewSet(viewsets.ModelViewSet):
     serializer_class = LostFoundSerializer
     permission_classes = [IsAuthorOrAdminOrReadOnly]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
-    filter_backends = [filters.SearchFilter]
-    search_fields = ['title', 'description', 'location']
+    filter_backends = [NoticeSearch]
+    search_fields = ['district', 'title', 'description']
 
     def get_queryset(self):
         queryset = LostFound.objects.all()

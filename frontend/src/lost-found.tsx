@@ -1,3 +1,4 @@
+import {mapFields,focusMapCard} from './map-fields';
 import {SectionHero} from './section-hero';
 import {tr} from './locale';
 import React,{useEffect,useRef,useState} from 'react';
@@ -7,7 +8,7 @@ import './lost-found.css';
 
 const kinds:NonNullable<Input['options']>=[['dog',tr("Собака")],['cat',tr("Кошка")],['bird',tr("Птица")],['other',tr("Другой вид")]];
 const types:NonNullable<Input['options']>=[['lost',tr("Потеряно")],['found',tr("Найдено")]];
-const noticeFields:Input[]=[
+const noticeFields:Input[]=[...mapFields,
   {key:'post_type',label:tr("Тип объявления"),options:types},{key:'species',label:tr("Вид животного"),options:kinds},
   {key:'title',label:tr("Заголовок")},{key:'description',label:tr("Описание и особые приметы"),type:'textarea'},
   {key:'location',label:tr("Район или адрес")},{key:'event_date',label:tr("Дата события"),type:'date'},
@@ -43,7 +44,7 @@ function NoticeEditor({notice}:{notice:Notice}){
     <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m4 20 4.5-1 12-12a2.5 2.5 0 0 0-3.5-3.5l-12 12L4 20Zm11.5-15 3.5 3.5"/></svg>
   </button>{open&&<dialog ref={ref} className="notice-dialog" aria-label={label} onCancel={close}>
     <button className="notice-close" aria-label={tr("Закрыть окно")} onClick={close}>×</button><h2>{label}</h2>
-    <Action url={url} method="PATCH" inputs={noticeFields.map(f=>({...f,value:String(notice[f.key as keyof Notice]??'')}))} label={tr("Сохранить")} after={close}/>
+    <Action url={url} method="PATCH" inputs={noticeFields.filter(f=>!['latitude','longitude','location'].includes(f.key)).map(f=>({...f,value:String(notice[f.key as keyof Notice]??'')}))} label={tr("Сохранить")} after={close}/>
     <Action url={url} method="DELETE" label={tr("Удалить запись")} after={close}/>
   </dialog>}</>;
 }
@@ -52,7 +53,7 @@ function NoticeCard({notice:n,profile}:{notice:Notice;profile:boolean}){
   const [phone,show]=useState(false);
   const owner=signed&&Number(session?.dataset.user)===n.author;
   const tel=n.contact_phone.replace(/[^\d+]/g,'');
-  return <article className="notice-card">
+  return <article className="notice-card" id={"notice-"+n.id} ref={focusMapCard}>
     <div className={'card-image-frame notice-picture'+(n.photo?'':' without-photo')}>
       {n.photo&&<img src={n.photo} alt={n.title} loading="lazy"/>}
       <span className={'notice-status '+(n.is_resolved?'resolved':n.post_type)}>{n.is_resolved?tr("Счастливо дома 🐾"):n.post_type==='lost'?tr("Потеряно"):tr("Найдено")}</span>

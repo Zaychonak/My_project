@@ -11,6 +11,8 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      args:
+        WITH_POSTGIS: ${WITH_POSTGIS:-0}
     command: sh -ec 'python manage.py migrate --noinput && exec gunicorn --bind 0.0.0.0:8000 server.wsgi:application'
     depends_on: [redis]
   worker:

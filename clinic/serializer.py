@@ -53,7 +53,10 @@ class DoctorReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'doctor', 'user', 'created_at')
 
 
-class DoctorProfileSerializer(serializers.ModelSerializer):
+from animals.map_validation import CoordinatesMixin
+
+
+class DoctorProfileSerializer(CoordinatesMixin, serializers.ModelSerializer):
     doctor_username = serializers.CharField(source='user.username', read_only=True)
     doctor_email = serializers.EmailField(source='user.email', read_only=True)
     schedules = DoctorScheduleSerializer(many=True, read_only=True)
@@ -63,7 +66,7 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = DoctorProfile
         fields = ('id', 'user', 'doctor_username', 'doctor_email','specialization', 'experience_years', 'consultation_price',
-            'bio', 'photo', 'is_available', 'clinic_address', 'home_visit','schedules', 'average_rating', 'reviews_count')
+            'bio', 'photo', 'is_available', 'clinic_address', 'home_visit','schedules', 'average_rating', 'reviews_count', 'latitude', 'longitude', 'district', 'phone')
         read_only_fields = ('id', 'user')
 
     def get_average_rating(self, obj):

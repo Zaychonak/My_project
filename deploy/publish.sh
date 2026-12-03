@@ -20,7 +20,7 @@ ssh-keygen -lf "$tmp/hosts" | grep -Fq "$expected" || { echo 'Отпечаток
 ssh "${opts[@]}" "$target" 'set -e; docker compose version; docker info >/dev/null; mkdir -p -m 700 ~/Ostrov_Zaboti; cd ~/Ostrov_Zaboti; test -f .ostrov-deploy || { test -z "$(ls -A)" && touch .ostrov-deploy; }'
 npm --prefix frontend ci
 npm --prefix frontend run build
-tar --exclude='__pycache__' --exclude='*.pyc' -czf - accounts ai_assistant animals clinic market server story manage.py requirements.txt deploy |
+tar --exclude='__pycache__' --exclude='*.pyc' -czf - accounts ai_assistant animals clinic market server story manage.py requirements.txt requirements-postgis.txt deploy |
   ssh "${opts[@]}" "$target" 'cd ~/Ostrov_Zaboti && test -f .ostrov-deploy && tar -xzf -'
 ssh "${opts[@]}" "$target" "bash -s -- '$domain'" <<'REMOTE'
 set -euo pipefail

@@ -73,6 +73,13 @@ DATABASES = {
     }
 }
 
+if os.getenv("POSTGIS_DB"):
+    DATABASES["default"] = {
+        "ENGINE": "django.contrib.gis.db.backends.postgis", "NAME": os.environ["POSTGIS_DB"],
+        "USER": os.getenv("POSTGIS_USER", ""), "PASSWORD": os.getenv("POSTGIS_PASSWORD", ""),
+        "HOST": os.getenv("POSTGIS_HOST", "localhost"), "PORT": os.getenv("POSTGIS_PORT", "5432"),
+    }
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -136,7 +143,7 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
         'OPTIONS': {
-            'host': '://gmail.com',
+            'host': os.getenv('EMAIL_HOST', 'smtp.gmail.com'),
             'port': 587,
             'use_tls': True,
             'username': gmail_username,

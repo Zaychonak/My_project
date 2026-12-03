@@ -7,7 +7,8 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "157.180.29.248"] + ([site_domain] if
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "public-static"
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
-DATABASES["default"]["NAME"] = "/data/db.sqlite3"
+if not os.getenv("POSTGIS_DB"):
+    DATABASES["default"]["NAME"] = "/data/db.sqlite3"
 MEDIA_ROOT = Path("/data/media")
 CELERY_BROKER_URL = "redis://redis:6379/0"
 CELERY_RESULT_BACKEND = "redis://redis:6379/1"

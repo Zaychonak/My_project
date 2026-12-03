@@ -35,12 +35,15 @@ class AnimalSerializer(serializers.ModelSerializer):
 
 
 
-class ShelterSerializer(serializers.ModelSerializer):
+from .map_validation import CoordinatesMixin, district_label, public_photo, public_text
+
+
+class ShelterSerializer(CoordinatesMixin, serializers.ModelSerializer):
     animals_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Shelter
-        fields = ('id', 'name', 'description', 'address', 'phone', 'email', 'photo', 'animals_count', 'created_at')
+        fields = ('id', 'name', 'description', 'address', 'phone', 'email', 'photo', 'animals_count', 'created_at', 'latitude', 'longitude', 'district')
         read_only_fields = ('id', 'created_at')
 
     def get_animals_count(self, obj):
@@ -97,7 +100,17 @@ class FosterApplicationAdminSerializer(serializers.ModelSerializer):
 
 
 
-class LostFoundSerializer(serializers.ModelSerializer):
+class LostFoundSerializer(CoordinatesMixin, serializers.ModelSerializer):
+    def validate_photo(self, value):
+        return public_photo(value) if value else value
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data.update(latitude=instance.public_latitude, longitude=instance.public_longitude,
+                    location=district_label(instance), district=district_label(instance),
+                    title=public_text(instance.title), description=public_text(instance.description))
+        return data
+
     author_username = serializers.CharField(source='author.username', read_only=True)
     post_type_display = serializers.CharField(source='get_post_type_display', read_only=True)
     species_display = serializers.CharField(source='get_species_display', read_only=True)
@@ -108,7 +121,7 @@ class LostFoundSerializer(serializers.ModelSerializer):
             'id', 'author', 'author_username', 'post_type', 'post_type_display',
             'title', 'species', 'species_display', 'description',
             'location', 'event_date', 'contact_phone', 'photo',
-            'is_resolved', 'created_at'
+            'is_resolved', 'created_at', 'latitude', 'longitude', 'district', 'approx_radius_m'
         )
         read_only_fields = ('id', 'author', 'created_at')
 
